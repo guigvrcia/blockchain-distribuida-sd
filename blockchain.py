@@ -1,7 +1,9 @@
 import hashlib
 import json
 import time
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, fields
+
+from validacao_integridade import validate_block, validate_chain
 
 
 # Classe que representa um bloco da Blockchain
@@ -47,20 +49,29 @@ class Block:
     # Reconstrói um bloco recebido pela rede
     @classmethod
     def from_dict(cls, data):
-        if not isinstance(data.get('hash'), str) or not data['hash']:
+        expected = {field.name for field in fields(cls)}
+
+        if not isinstance(data, dict) or set(data) != expected:
+            raise ValueError('Bloco com campos ausentes ou desconhecidos.')
+
+        if not isinstance(data['hash'], str) or not data['hash']:
             raise ValueError('Hash do bloco ausente ou inválido.')
 
         return cls(**data)
+
+
+# Bloco gênesis, igual em todos os nós
+def create_genesis():
+    return Block(0, 0, 'Bloco genesis', '0' * 64)
 
 
 # Classe que representa a Blockchain
 class Blockchain:
 
     # Inicializa a cadeia com o bloco gênesis
-    def __init__(self):
-        self.chain = [
-            Block(0, 0, 'Bloco genesis', '0' * 64)
-        ]
+    def __init__(self, difficulty=0):
+        self.difficulty = difficulty
+        self.chain = [create_genesis()]
 
     # Cria um novo bloco candidato
     def create_block(self, data):
@@ -73,14 +84,23 @@ class Blockchain:
             previous.hash
         )
 
-    # Adiciona um bloco à cadeia
+    # Adiciona um bloco à cadeia, somente se ele for válido
     def append_block(self, block):
-        previous = self.chain[-1]
+        errors = validate_block(block, self.chain[-1], self.difficulty)
 
-        if (block.index != previous.index + 1
-                or block.previous_hash != previous.hash):
-            raise ValueError(
-                'Bloco fora da sequência da cadeia.'
-            )
+        if errors:
+            raise ValueError(' '.join(errors))
 
         self.chain.append(block)
+
+    # Lista as adulterações/inconsistências de uma cadeia
+    # (a própria, por padrão, ou uma recebida de outro nó)
+    def find_errors(self, chain=None):
+        if chain is None:
+            chain = self.chain
+
+        return validate_chain(chain, create_genesis(), self.difficulty)
+
+    # Indica se a cadeia é válida
+    def is_valid(self, chain=None):
+        return not self.find_errors(chain)
