@@ -1,21 +1,13 @@
 import unittest
 from blockchain import Block, Blockchain
-
-
-# Minerador apenas para os testes (a mineração real é da parte de consenso)
-def mine(block, difficulty):
-    while not block.hash.startswith('0' * difficulty):
-        block.nonce += 1
-        block.hash = block.calculate_hash()
-
-    return block
+from consenso import (minerar_bloco)
 
 
 def build_chain(difficulty=0):
     bc = Blockchain(difficulty)
 
     for data in ('Primeiro', 'Segundo', 'Terceiro'):
-        bc.append_block(mine(bc.create_block(data), difficulty))
+        bc.append_block(minerar_bloco(bc.create_block(data), difficulty))
 
     return bc
 

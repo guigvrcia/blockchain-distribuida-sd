@@ -7,18 +7,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from blockchain import Block, Blockchain
-
-
-def calcular_trabalho_acumulado(chain, difficulty):
-    """Calcula o trabalho acumulado de uma cadeia válida.
-
-    Cada bloco minerado além do gênesis contribui com 16**difficulty
-    (equivalente ao esforço esperado de zeros hexadecimais no Proof of Work).
-    """
-    if not chain:
-        return 0
-    trabalho_por_bloco = 16 ** difficulty if difficulty > 0 else 1
-    return (len(chain) - 1) * trabalho_por_bloco
+from consenso import (minerar_bloco, selecionar_melhor_cadeia)
 
 
 class NoRede:
@@ -123,10 +112,7 @@ class NoRede:
         """Cria um novo bloco com Proof of Work e o adiciona à cadeia local."""
         with self._lock:
             block = self.blockchain.create_block(data)
-            prefixo = '0' * self.blockchain.difficulty
-            while not block.hash.startswith(prefixo):
-                block.nonce += 1
-                block.hash = block.calculate_hash()
+            minerar_bloco(block, self.blockchain.difficulty)
             self.blockchain.append_block(block)
             return block
 
@@ -178,28 +164,27 @@ class NoRede:
             raise RuntimeError('Nó desconectado não pode sincronizar.')
 
         with self._lock:
-            melhor_cadeia = self.blockchain.chain
-            melhor_trabalho = calcular_trabalho_acumulado(
-                melhor_cadeia, self.blockchain.difficulty
-            )
+            cadeia_atual = list(self.blockchain.chain)
 
-        atualizada = False
-        for peer in list(self.peers):
-            candidata = self._buscar_cadeia_peer(peer)
-            if candidata is None:
-                continue
-            if not self.blockchain.is_valid(candidata):
-                continue
-            trabalho_candidata = calcular_trabalho_acumulado(
-                candidata, self.blockchain.difficulty
-            )
-            if trabalho_candidata > melhor_trabalho:
-                melhor_cadeia = candidata
-                melhor_trabalho = trabalho_candidata
-                atualizada = True
+        candidatas = [
+            self._buscar_cadeia_peer(peer) for peer in list(self.peers)
+        ]
+
+        melhor_cadeia, atualizada = selecionar_melhor_cadeia(
+            cadeia_atual,
+            candidatas,
+            difficulty=self.blockchain.difficulty,
+        )
 
         if atualizada:
             with self._lock:
-                self.blockchain.chain = melhor_cadeia
+                melhor_atual, mudou = selecionar_melhor_cadeia(
+                    self.blockchain.chain,
+                    [melhor_cadeia],
+                    difficulty=self.blockchain.difficulty,
+                )
+                if mudou:
+                    self.blockchain.chain = melhor_atual
+                return mudou
 
-        return atualizada
+        return False

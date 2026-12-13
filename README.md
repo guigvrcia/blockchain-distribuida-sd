@@ -26,11 +26,14 @@ Cada nó (`NoRede`) executa um servidor HTTP independente (`ThreadingHTTPServer`
 ## Estrutura do Repositório
 
 - `blockchain.py`: define as classes `Block` (cálculo de hash SHA-256 e serialização) e `Blockchain` (bloco gênesis, criação/adição de blocos e detecção básica de erros).
+- `consenso.py`: implementa a mineração via Proof of Work (`minerar_bloco`, `verificar_proof_of_work`), o cálculo de trabalho acumulado (`calcular_trabalho_acumulado`) e a seleção da cadeia válida com maior trabalho acumulado (`selecionar_melhor_cadeia`).
 - `validacao_integridade.py`: validação de formato/tipos dos campos, verificação individual de blocos (`validate_block`) e validação completa da cadeia (`validate_chain`), incluindo regras de Proof of Work.
 - `sincronizacao.py`: implementa a classe `NoRede` com servidor HTTP independente por nó, conexão/desconexão/reconexão, propagação de blocos e sincronização pela cadeia válida de maior trabalho acumulado.
 - `demonstracao_adulteracao.py`: demonstração prática de adulteração de um bloco e detecção pela verificação de integridade.
+- `demonstracao_consenso.py`: demonstração prática da mineração (PoW) com diferentes dificuldades, cálculo de trabalho acumulado e resolução de *forks* rejeitando cadeias adulteradas.
 - `demonstracao_sincronizacao.py`: demonstração prática com 3 nós (`No-1`, `No-2`, `No-3`), desconexão de um nó, avanço da rede e sincronização automática após a reconexão.
 - `test_blockchain.py`: testes unitários da estrutura base da blockchain.
+- `teste_consenso.py`: testes unitários do Proof of Work, trabalho acumulado e seleção da melhor cadeia.
 - `teste_validacao.py`: testes unitários das regras de validação e detecção de adulteração/manipulação.
 - `teste_sincronizacao.py`: testes unitários de desconexão, reconexão, consenso e sincronização entre nós.
 
@@ -51,13 +54,33 @@ cd blockchain-distribuida-sd
 python3 demonstracao_adulteracao.py
 ```
 
-### 2. Sincronização de Nós após Reconexão (3 nós)
+### 2. Mineração (Proof of Work) e Consenso
+```bash
+python3 demonstracao_consenso.py
+```
+
+### 3. Sincronização de Nós após Reconexão (3 nós)
 ```bash
 python3 demonstracao_sincronizacao.py
 ```
 
 *(No Windows, caso `python3` não seja reconhecido, utilize `python`.)*
 
+**Saída esperada da demonstração do consenso**
+```text
+=== 1. Demonstração do Proof of Work (PoW) ===
+  Dificuldade 1 -> nonce=2      hash=03cdf0c84dbce3c3... (0.15 ms)
+  Dificuldade 2 -> nonce=32     hash=00b5fbde563e01e0... (1.79 ms)
+  Dificuldade 3 -> nonce=1797   hash=000f7306b1d27e7b... (81.36 ms)
+
+=== 2. Trabalho acumulado e seleção da melhor cadeia ===
+  Fork A (atual)   -> blocos=3, trabalho=512 , valida=True
+  Fork B           -> blocos=4, trabalho=768 , valida=True
+  Fork C           -> blocos=5, trabalho=1024, valida=False
+
+Cadeia atual foi substituída? True
+Cadeia vencedora: 4 blocos, trabalho=768, último dado='Fork B #3'
+```
 **Saída esperada da demonstração de sincronização:**
 ```text
 === 1. Rede sincronizada com bloco #1 ===
@@ -96,6 +119,7 @@ Ou execute cada arquivo de teste separadamente:
 
 ```bash
 python3 -m unittest test_blockchain.py -v
+python3 -m unittest teste_consenso.py -v
 python3 -m unittest teste_validacao.py -v
 python3 -m unittest teste_sincronizacao.py -v
 ```
