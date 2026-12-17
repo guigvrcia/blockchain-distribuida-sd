@@ -1,5 +1,5 @@
 """Demonstração: adulteração de um bloco e sua detecção."""
-from blockchain import Blockchain
+from src.blockchain import Blockchain
 
 
 def show(title, bc):

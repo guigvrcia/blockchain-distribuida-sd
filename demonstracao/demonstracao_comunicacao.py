@@ -1,7 +1,7 @@
 
 """Parte 2: Demonstração da comunicação entre três nós."""
 
-from sincronizacao import NoRede
+from src.sincronizacao import NoRede
 
 
 def exibir_estado(nos):

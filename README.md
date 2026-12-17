@@ -38,20 +38,15 @@ Os endpoints disponibilizados são:
 
 ## Estrutura do Repositório
 
-- `blockchain.py`: define as classes `Block` (cálculo de hash SHA-256 e serialização) e `Blockchain` (bloco gênesis, criação/adição de blocos e detecção básica de erros).
-- `consenso.py`: implementa a mineração via Proof of Work (`minerar_bloco`, `verificar_proof_of_work`), o cálculo de trabalho acumulado (`calcular_trabalho_acumulado`) e a seleção da cadeia válida com maior trabalho acumulado (`selecionar_melhor_cadeia`).
-- `validacao_integridade.py`: validação de formato/tipos dos campos, verificação individual de blocos (`validate_block`) e validação completa da cadeia (`validate_chain`), incluindo regras de Proof of Work.
-- `sincronizacao.py`: implementa a classe `NoRede` com servidor HTTP independente por nó, conexão/desconexão/reconexão, propagação de blocos e sincronização pela cadeia válida de maior trabalho acumulado.
-- `demonstracao_adulteracao.py`: demonstração prática de adulteração de um bloco e detecção pela verificação de integridade.
-- `demonstracao_consenso.py`: demonstração prática da mineração (PoW) com diferentes dificuldades, cálculo de trabalho acumulado e resolução de *forks* rejeitando cadeias adulteradas.
-- `demonstracao_sincronizacao.py`: demonstração prática com 3 nós (`No-1`, `No-2`, `No-3`), desconexão de um nó, avanço da rede e sincronização automática após a reconexão.
-- `test_blockchain.py`: testes unitários da estrutura base da blockchain.
-- `teste_consenso.py`: testes unitários do Proof of Work, trabalho acumulado e seleção da melhor cadeia.
-- `teste_validacao.py`: testes unitários das regras de validação e detecção de adulteração/manipulação.
-- `teste_sincronizacao.py`: testes unitários de desconexão, reconexão, consenso e sincronização entre nós.
-- `no.py`: interface de linha de comando para execução de nós em processos independentes, permitindo criação e propagação de blocos, consulta da blockchain local, visualização dos peers e sincronização da cadeia.
-- `demonstracao_comunicacao.py`: demonstração automatizada da comunicação HTTP entre três nós, criação de blocos em diferentes nós, propagação e verificação da consistência e integridade das cadeias.
-- `teste_comunicacao.py`: testes automatizados da comunicação HTTP, inicialização de três instâncias de nós, propagação de blocos, criação distribuída, consistência e integridade das cadeias.
+- `src/`: código-fonte da implementação.
+  - `blockchain.py`: classes `Block` e `Blockchain`.
+  - `consenso.py`: Proof of Work e seleção da melhor cadeia.
+  - `sincronizacao.py`: comunicação HTTP e sincronização dos nós.
+  - `validacao_integridade.py`: validação de blocos e cadeias.
+  - `no.py`: interface de linha de comando dos nós.
+- `testes/`: testes automatizados.
+- `demonstracao/`: demonstrações executáveis.
+- Arquivos na raiz como `blockchain.py`, `consenso.py`, `sincronizacao.py`, `validacao_integridade.py` e `no.py`: módulos de compatibilidade com imports antigos.
 
 
 ## Pré-requisitos e Instalação
@@ -68,17 +63,17 @@ cd blockchain-distribuida-sd
 
 ### 1. Adulteração e Detecção de Integridade
 ```bash
-python3 demonstracao_adulteracao.py
+python3 -m demonstracao.demonstracao_adulteracao
 ```
 
 ### 2. Mineração (Proof of Work) e Consenso
 ```bash
-python3 demonstracao_consenso.py
+python3 -m demonstracao.demonstracao_consenso
 ```
 
 ### 3. Sincronização de Nós após Reconexão (3 nós)
 ```bash
-python3 demonstracao_sincronizacao.py
+python3 -m demonstracao.demonstracao_sincronizacao
 ```
 
 *(No Windows, caso `python3` não seja reconhecido, utilize `py` ou `python`, conforme a instalação do Python.)*
@@ -128,7 +123,7 @@ Consenso atingido entre os 3 nós? True
 ### 4. Comunicação e Propagação de Blocos (3 nós)
 
 ```bash
-python3 demonstracao_comunicacao.py
+python3 -m demonstracao.demonstracao_comunicacao
 ```
 
 A demonstração inicializa três servidores HTTP com portas atribuídas automaticamente, registra os peers e realiza a criação e propagação de um bloco por cada nó.
@@ -219,20 +214,20 @@ Para encerrar os processos, selecione a opção 0 em cada terminal.
 Para rodar toda a suíte de testes de uma vez:
 
 ```bash
-python3 -m unittest discover -s . -p "test*.py" -v
+python3 -m unittest discover -s testes -p "test*.py" -v
 ```
 
 Ou execute cada arquivo de teste separadamente:
 
 ```bash
-python3 -m unittest test_blockchain.py -v
-python3 -m unittest teste_consenso.py -v
-python3 -m unittest teste_validacao.py -v
-python3 -m unittest teste_sincronizacao.py -v
-python3 -m unittest teste_comunicacao.py -v
+python3 -m unittest testes.test_blockchain -v
+python3 -m unittest testes.test_consenso -v
+python3 -m unittest testes.test_validacao -v
+python3 -m unittest testes.test_sincronizacao -v
+python3 -m unittest testes.test_comunicacao -v
 ```
 
-**Saída esperada dos testes:** cada suíte deve finalizar exibindo `OK` para todos os casos executados (ex.: `Ran 4 tests ... OK` em `teste_sincronizacao.py`).
+**Saída esperada dos testes:** cada suíte deve finalizar exibindo `OK` para todos os casos executados (ex.: `Ran 4 tests ... OK` em `testes/test_sincronizacao.py`).
 
 
 ### Resultados dos Testes Automatizados

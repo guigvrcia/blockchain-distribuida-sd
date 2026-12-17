@@ -1,5 +1,5 @@
 import unittest
-from blockchain import Block, Blockchain
+from src.blockchain import Block, Blockchain
 
 
 class TestBlockchain(unittest.TestCase):

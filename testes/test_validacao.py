@@ -1,6 +1,6 @@
 import unittest
-from blockchain import Block, Blockchain
-from consenso import (minerar_bloco)
+from src.blockchain import Block, Blockchain
+from src.consenso import minerar_bloco
 
 
 def build_chain(difficulty=0):

@@ -5,7 +5,7 @@ import unittest
 import json
 import urllib.request
 
-from sincronizacao import NoRede
+from src.sincronizacao import NoRede
 
 
 class TestComunicacao(unittest.TestCase):

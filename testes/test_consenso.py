@@ -1,7 +1,8 @@
 import unittest
 
-from blockchain import Blockchain
-from consenso import (calcular_trabalho_acumulado, minerar_bloco, selecionar_melhor_cadeia, verificar_proof_of_work)
+from src.blockchain import Blockchain
+from src.consenso import (calcular_trabalho_acumulado, minerar_bloco,
+                          selecionar_melhor_cadeia, verificar_proof_of_work)
 
 
 def construir_cadeia_minerada(dados, difficulty=2, bc_base=None):

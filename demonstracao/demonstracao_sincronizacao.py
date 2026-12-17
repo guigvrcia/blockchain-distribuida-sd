@@ -1,6 +1,6 @@
 """Demonstração (Parte 5): desconexão, avanço da rede, reconexão e sincronização."""
 
-from sincronizacao import NoRede
+from src.sincronizacao import NoRede
 
 
 def mostrar_estado(titulo, nos):

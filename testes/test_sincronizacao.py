@@ -1,6 +1,6 @@
 import unittest
 
-from sincronizacao import NoRede
+from src.sincronizacao import NoRede
 
 
 class TestSincronizacao(unittest.TestCase):

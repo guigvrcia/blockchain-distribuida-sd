@@ -2,8 +2,9 @@
 
 import time
 
-from blockchain import Blockchain
-from consenso import (calcular_trabalho_acumulado, minerar_bloco, selecionar_melhor_cadeia)
+from src.blockchain import Blockchain
+from src.consenso import (calcular_trabalho_acumulado, minerar_bloco,
+                          selecionar_melhor_cadeia)
 
 
 def demonstrar_mineracao():
